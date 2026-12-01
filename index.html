@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Chef a Súper</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 90px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    header h1 { font-size: 1.18rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.26); }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Upload */
+    .upload-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #f1f5f9;
+    }
+    .upload-zone.dragover { border-color: var(--primary); background: var(--primary-soft); }
+    .upload-zone p { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+    .upload-zone strong { color: var(--primary); }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #b45309; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .btn-full { width: 100%; padding: 13px; font-size: 1rem; }
+
+    .status-box {
+      display: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .status-box.loading { display: block; background: #e0f2fe; color: #0369a1; }
+    .status-box.error { display: block; background: #fee2e2; color: #b91c1c; }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Ready Banner */
+    .ready-banner {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+    .ready-banner p { font-size: 0.92rem; margin-bottom: 10px; opacity: 0.95; }
+    .ready-banner .btn { background: #fff; color: var(--primary); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Recipe Header & Progress */
+    .recipe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .recipe-title { font-size: 1.25rem; font-weight: 700; }
+    .recipe-meta { font-size: 0.85rem; color: var(--muted); }
+
+    .progress-wrap { margin: 12px 0 14px; }
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .progress-bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s ease; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    /* Checklist */
+    .category-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      font-weight: 700;
+      margin: 16px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .item.checked { background: #f8fafc; opacity: 0.6; }
+    .item.checked .item-name { text-decoration: line-through; color: var(--muted); }
+
+    .checkbox {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 7px;
+      border: 2px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: #fff;
+    }
+    .item.checked .checkbox { background: var(--primary); border-color: var(--primary); }
+
+    .item-info { flex: 1; }
+    .item-name { font-weight: 600; font-size: 0.96rem; display: block; }
+    .item-qty { font-size: 0.84rem; color: var(--muted); }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.2rem;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .add-form { display: flex; gap: 8px; margin-top: 16px; }
+    .add-form input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    /* AI Note */
+    .ai-note-box {
+      background: var(--accent-soft);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .ai-note-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #92400e;
+    }
+    .ai-note-text { font-size: 0.92rem; color: #78350f; }
+
+    /* Active Step Card */
+    .step-stage {
+      background: #f8fafc;
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    .step-main-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+    .step-tip {
+      background: #fffbeb;
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #78350f;
+      margin-bottom: 14px;
+    }
+
+    /* Voice & Step Controls */
+    .voice-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .nav-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .voice-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Timer */
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    /* Steps Overview */
+    .steps-overview { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .step-mini {
+      display: flex;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: #fff;
+    }
+    .step-mini.current { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+    .step-mini.done { opacity: 0.6; text-decoration: line-through; }
+    .step-num { font-weight: 700; color: var(--primary); min-width: 22px; }
+
+    /* History */
+    .history-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .history-pill {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .history-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 22px;
+      max-width: 440px;
+      width: 100%;
+    }
+    .modal h2 { font-size: 1.12rem; margin-bottom: 8px; }
+    .modal p { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    .modal input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>👨‍🍳 Chef a Súper</h1>
+  <button class="icon-btn" id="openSettingsBtn">⚙️ API Key</button>
+</header>
+
+<main>
+  <!-- Subida de PDF -->
+  <section class="card">
+    <div class="upload-zone" id="uploadZone">
+      <div style="font-size: 2rem;">📄</div>
+      <p><strong>Toca para subir tu receta en PDF</strong></p>
+      <p style="font-size: 0.8rem;">Genera lista de súper + pasos dictados por voz + tips de IA</p>
+      <input type="file" id="pdfInput" accept="application/pdf" class="hidden" />
+    </div>
+
+    <div class="actions-row">
+      <button class="btn btn-secondary" id="demoBtn">Probar con receta de ejemplo</button>
+    </div>
+
+    <div class="status-box" id="statusBox"></div>
+  </section>
+
+  <!-- Historial -->
+  <section class="card hidden" id="historyCard">
+    <div style="font-size: 0.88rem; font-weight: 700; color: var(--muted);">Recetas guardadas</div>
+    <div class="history-list" id="historyList"></div>
+  </section>
+
+  <!-- Contenedor principal de receta -->
+  <section class="card hidden" id="recipeCard">
+    <div class="recipe-header">
+      <div>
+        <div class="recipe-title" id="recipeTitle"></div>
+        <div class="recipe-meta" id="recipeMeta"></div>
+      </div>
+      <button class="btn btn-outline" id="copyBtn">📋 Copiar</button>
+    </div>
+
+    <!-- Pestañas Súper / Procedimiento -->
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tabShopping">🛒 1. Compras</button>
+      <button class="tab-btn" id="tabCooking">🍳 2. Procedimiento</button>
+    </div>
+
+    <!-- VISTA 1: COMPRAS -->
+    <div id="shoppingView">
+      <div class="ready-banner hidden" id="readyBanner">
+        <p><strong>¡Ya tienes todos los ingredientes!</strong></p>
+        <button class="btn btn-full" id="goToCookingBtn">Pasar al procedimiento con dictado 🎙️</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-text">
+          <span id="progressLabel">0 de 0 comprados</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-outline active" id="groupToggleBtn">Por pasillo</button>
+        <button class="btn btn-outline" id="hideCheckedBtn">Ocultar comprados</button>
+        <button class="btn btn-outline" id="resetChecksBtn">Desmarcar</button>
+      </div>
+
+      <div id="checklistContainer"></div>
+
+      <form class="add-form" id="addItemForm">
+        <input type="text" id="newItemInput" placeholder="Agregar ingrediente extra..." required />
+        <button type="submit" class="btn btn-primary">+</button>
+      </form>
+    </div>
+
+    <!-- VISTA 2: PROCEDIMIENTO Y DICTADO -->
+    <div id="cookingView" class="hidden">
+      <!-- Nota personal de IA -->
+      <div class="ai-note-box" id="aiNoteBox">
+        <div class="ai-note-header">
+          <span>✨ Nota y recomendación de IA</span>
+          <button class="btn btn-outline" id="speakNoteBtn" style="padding:4px 10px;font-size:0.8rem;background:#fff;">🔊 Escuchar</button>
+        </div>
+        <p class="ai-note-text" id="aiNoteText"></p>
+      </div>
+
+      <!-- Tarjeta del paso actual -->
+      <div class="step-stage">
+        <span class="step-badge" id="stepBadge">Paso 1 de 1</span>
+        <div class="step-main-text" id="stepMainText"></div>
+        <div class="step-tip hidden" id="stepTipBox"></div>
+
+        <!-- Temporizador opcional si el paso tiene minutos -->
+        <div class="timer-box hidden" id="timerBox">
+          <span id="timerDisplay">⏱️ 00:00</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary" id="timerToggleBtn" style="padding:6px 12px;font-size:0.84rem;">Iniciar</button>
+            <button class="btn btn-secondary" id="timerResetBtn" style="padding:6px 10px;font-size:0.84rem;">↺</button>
+          </div>
+        </div>
+
+        <!-- Controles de voz -->
+        <div class="voice-controls">
+          <button class="btn btn-primary" id="speakStepBtn">🎙️ Dictar paso</button>
+          <button class="btn btn-secondary" id="stopSpeakBtn">⏹️ Detener voz</button>
+        </div>
+
+        <div class="nav-controls">
+          <button class="btn btn-outline" id="prevStepBtn">⏮️ Anterior</button>
+          <button class="btn btn-accent" id="nextStepBtn">Siguiente ⏭️</button>
+        </div>
+
+        <div class="voice-options">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="autoSpeakNext" checked />
+            Dictar al cambiar de paso
+          </label>
+          <button class="btn btn-outline" id="speedBtn" style="padding:4px 10px;font-size:0.8rem;">Velocidad: Normal</button>
+        </div>
+      </div>
+
+      <!-- Lista completa de pasos -->
+      <div style="font-size:0.86rem;font-weight:700;color:var(--muted);">Todos los pasos (toca cualquiera para saltar)</div>
+      <ul class="steps-overview" id="stepsOverview"></ul>
+    </div>
+  </section>
+</main>
+
+<!-- Modal API Key -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h2>Configurar Gemini API Key</h2>
+    <p>Se guarda solo en tu navegador. Obtén una gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</p>
+    <input type="password" id="apiKeyInput" placeholder="Pega tu API Key (AIza...)" />
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="closeSettingsBtn">Cancelar</button>
+      <button class="btn btn-primary" id="saveApiKeyBtn">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "chef_super_v2";
+  const API_KEY_STORAGE = "receta_super_gemini_key";
+
+  let state = {
+    recipes: [],
+    activeId: null,
+    mode: "shopping", // 'shopping' | 'cooking'
+    groupByCategory: true,
+    hideChecked: false,
+    speechRate: 1.0
+  };
+
+  // Timer runtime
+  let timerInterval = null;
+  let timerSecondsLeft = 0;
+  let timerRunning = false;
+
+  // DOM
+  const uploadZone = document.getElementById("uploadZone");
+  const pdfInput = document.getElementById("pdfInput");
+  const statusBox = document.getElementById("statusBox");
+  const demoBtn = document.getElementById("demoBtn");
+  const historyCard = document.getElementById("historyCard");
+  const historyList = document.getElementById("historyList");
+  const recipeCard = document.getElementById("recipeCard");
+  const recipeTitle = document.getElementById("recipeTitle");
+  const recipeMeta = document.getElementById("recipeMeta");
+  const copyBtn = document.getElementById("copyBtn");
+
+  const tabShopping = document.getElementById("tabShopping");
+  const tabCooking = document.getElementById("tabCooking");
+  const shoppingView = document.getElementById("shoppingView");
+  const cookingView = document.getElementById("cookingView");
+  const readyBanner = document.getElementById("readyBanner");
+  const goToCookingBtn = document.getElementById("goToCookingBtn");
+
+  const progressLabel = document.getElementById("progressLabel");
+  const progressPct = document.getElementById("progressPct");
+  const progressFill = document.getElementById("progressFill");
+  const checklistContainer = document.getElementById("checklistContainer");
+  const groupToggleBtn = document.getElementById("groupToggleBtn");
+  const hideCheckedBtn = document.getElementById("hideCheckedBtn");
+  const resetChecksBtn = document.getElementById("resetChecksBtn");
+  const addItemForm = document.getElementById("addItemForm");
+  const newItemInput = document.getElementById("newItemInput");
+
+  const aiNoteBox = document.getElementById("aiNoteBox");
+  const aiNoteText = document.getElementById("aiNoteText");
+  const speakNoteBtn = document.getElementById("speakNoteBtn");
+  const stepBadge = document.getElementById("stepBadge");
+  const stepMainText = document.getElementById("stepMainText");
+  const stepTipBox = document.getElementById("stepTipBox");
+  const speakStepBtn = document.getElementById("speakStepBtn");
+  const stopSpeakBtn = document.getElementById("stopSpeakBtn");
+  const prevStepBtn = document.getElementById("prevStepBtn");
+  const nextStepBtn = document.getElementById("nextStepBtn");
+  const autoSpeakNext = document.getElementById("autoSpeakNext");
+  const speedBtn = document.getElementById("speedBtn");
+  const stepsOverview = document.getElementById("stepsOverview");
+
+   const timerBox = document.getElementById("timerBox");
+  const timerDisplay = document.getElementById("timerDisplay");
+  const timerToggleBtn = document.getElementById("timerToggleBtn");
+  const timerResetBtn = document.getElementById("timerResetBtn");
+
+  const settingsModal = document.getElementById("settingsModal");
+  const openSettingsBtn = document.getElementById("openSettingsBtn");
+  const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  const saveApiKeyBtn = document.getElementById("saveApiKeyBtn");
+  const apiKeyInput = document.getElementById("apiKeyInput");
+
+  // --- Estado ---
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = { ...state, ...JSON.parse(saved) };
+    } catch (e) { console.error(e); }
+    render();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function getApiKey() {
+    return localStorage.getItem(API_KEY_STORAGE) || "";
+  }
+
+  function getActiveRecipe() {
+    return state.recipes.find(r => r.id === state.activeId) || null;
+  }
+
+  function setStatus(type, msg) {
+    statusBox.className = "status-box" + (type ? " " + type : "");
+    statusBox.textContent = msg || "";
+  }
+
+  // --- Voz (Text-to-Speech) ---
+  function stopSpeech() {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) {
+      alert("Tu navegador no soporta dictado por voz.");
+      return;
+    }
+    stopSpeech();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "es-MX";
+    utter.rate = state.speechRate || 1.0;
+
+    const voices = window.speechSynthesis.getVoices();
+    const preferred =
+      voices.find(v => v.lang.toLowerCase() === "es-mx") ||
+      voices.find(v => v.lang.toLowerCase().startsWith("es"));
+    if (preferred) utter.voice = preferred;
+
+    window.speechSynthesis.speak(utter);
+  }
+
+  function speakCurrentStep() {
+    const r = getActiveRecipe();
+    if (!r || !r.steps || r.steps.length === 0) return;
+    const idx = r.currentStep || 0;
+    const step = r.steps[idx];
+    let text = `Paso ${idx + 1}. ${step.instruction}`;
+    if (step.tip) text += ` Recomendación: ${step.tip}`;
+    speakText(text);
+  }
+
+  // --- Temporizador ---
+  function clearTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+    timerRunning = false;
+  }
+
+  function setupTimerForCurrentStep() {
+    clearTimer();
+    const r = getActiveRecipe();
+    const step = r?.steps?.[r.currentStep || 0];
+    if (step && step.timerMinutes > 0) {
+      timerSecondsLeft = Math.round(step.timerMinutes * 60);
+      timerBox.classList.remove("hidden");
+      updateTimerDisplay();
+      timerToggleBtn.textContent = "Iniciar";
+    } else {
+      timerBox.classList.add("hidden");
+    }
+  }
+
+  function updateTimerDisplay() {
+    const mins = Math.floor(timerSecondsLeft / 60);
+    const secs = timerSecondsLeft % 60;
+    timerDisplay.textContent = `⏱️ ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  timerToggleBtn.addEventListener("click", () => {
+    if (timerRunning) {
+      clearTimer();
+      timerToggleBtn.textContent = "Reanudar";
+    } else {
+      if (timerSecondsLeft <= 0) setupTimerForCurrentStep();
+      timerRunning = true;
+      timerToggleBtn.textContent = "Pausar";
+      timerInterval = setInterval(() => {
+        timerSecondsLeft--;
+        updateTimerDisplay();
+        if (timerSecondsLeft <= 0) {
+          clearTimer();
+          timerToggleBtn.textContent = "Listo";
+          speakText("Tiempo terminado. Puedes revisar tu preparación.");
+        }
+      }, 1000);
+    }
+  });
+
+  timerResetBtn.addEventListener("click", setupTimerForCurrentStep);
+
+  // --- Modal API Key ---
+  function openModal() {
+    apiKeyInput.value = getApiKey();
+    settingsModal.classList.add("open");
+  }
+  openSettingsBtn.addEventListener("click", openModal);
+  closeSettingsBtn.addEventListener("click", () => settingsModal.classList.remove("open"));
+  saveApiKeyBtn.addEventListener("click", () => {
+    const key = apiKeyInput.value.trim();
+    if (key) localStorage.setItem(API_KEY_STORAGE, key);
+    else localStorage.removeItem(API_KEY_STORAGE);
+    settingsModal.classList.remove("open");
+    setStatus("", "");
+  });
+
+  // --- Subida PDF ---
+  uploadZone.addEventListener("click", () => pdfInput.click());
+  uploadZone.addEventListener("dragover", e => { e.preventDefault(); uploadZone.classList.add("dragover"); });
+  uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+  uploadZone.addEventListener("drop", e => {
+    e.preventDefault();
+    uploadZone.classList.remove("dragover");
+    if (e.dataTransfer.files[0]) handlePdfFile(e.dataTransfer.files[0]);
+  });
+  pdfInput.addEventListener("change", e => {
+    if (e.target.files[0]) handlePdfFile(e.target.files[0]);
+    pdfInput.value = "";
+  });
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(",")[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handlePdfFile(file) {
+    if (file.type !== "application/pdf") {
+      setStatus("error", "Por favor selecciona un archivo PDF válido.");
+      return;
+    }
+
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      openModal();
+      setStatus("error", "Primero guarda tu API Key de Gemini.");
+      return;
+    }
+
+    setStatus("loading", "Analizando PDF: extrayendo ingredientes, pasos y consejos de chef...");
+
+    try {
+      const base64Pdf = await fileToBase64(file);
+      const prompt = `Analiza este PDF de receta de cocina y extrae los ingredientes, el procedimiento paso a paso claro para ser dictado en voz alta, y recomendaciones útiles de chef.
+Devuelve ÚNICAMENTE un JSON válido con esta estructura exacta:
+{
+  "title": "Nombre de la receta",
+  "servings": "Ej. 4 porciones",
+  "aiNote": "Nota personal de IA con 2 o 3 recomendaciones prácticas para que la receta quede perfecta (ej. punto de cocción, sustituciones o error común a evitar).",
+  "items": [
+    {
+      "name": "Nombre del ingrediente",
+      "quantity": "Cantidad y unidad",
+      "category": "Una de: Frutas y Verduras, Carnes y Pescados, Lácteos y Huevos, Abarrotes y Granos, Panadería, Especias y Condimentos, Otros"
+    }
+  ],
+  "steps": [
+    {
+      "instruction": "Instrucción clara, natural y concisa lista para ser dictada en voz alta.",
+      "tip": "Consejo breve opcional para este paso en particular, o cadena vacía si no hace falta.",
+      "timerMinutes": 0
+    }
+  ]
+}
+Si un paso menciona un tiempo de cocción/reposo específico (ej. hervir 10 minutos), coloca ese número en timerMinutes; si no, pon 0.`;
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { inline_data: { mime_type: "application/pdf", data: base64Pdf } },
+                { text: prompt }
+              ]
+            }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        }
+      );
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `Error HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const parsed = JSON.parse(rawText.replace(/```json|```/g, "").trim());
+
+      const newRecipe = {
+        id: Date.now().toString(),
+        title: parsed.title || file.name.replace(/\.pdf$/i, ""),
+        servings: parsed.servings || "",
+        aiNote: parsed.aiNote || "Ten todos tus ingredientes medidos y picados antes de encender la estufa para cocinar sin prisas.",
+        currentStep: 0,
+        items: (parsed.items || []).map((it, idx) => ({
+          id: `${Date.now()}-${idx}`,
+          name: it.name || "Ingrediente",
+          quantity: it.quantity || "",
+          category: it.category || "Otros",
+          checked: false
+        })),
+        steps: (parsed.steps || []).map(st => ({
+          instruction: st.instruction || "",
+          tip: st.tip || "",
+          timerMinutes: Number(st.timerMinutes) || 0
+        }))
+      };
+      state.recipes.unshift(newRecipe);
+      if (state.recipes.length > 10) state.recipes.pop();
+      state.activeId = newRecipe.id;
+      state.mode = "shopping";
+      saveState();
+      setStatus("", "");
+      render();
+    } catch (err) {
+      setStatus("error", "Error al procesar el PDF: " + err.message);
+    }
+  }
+
+  // --- Receta de ejemplo ---
+  demoBtn.addEventListener("click", () => {
+    const demo = {
+      id: Date.now().toString(),
+      title: "Pasta al Pesto con Pollo",
+      servings: "4 porciones",
+      aiNote: "Guarda media taza del agua donde herviste la pasta antes de escurrirla: su almidón hace que el pesto se adhiera perfecto sin quedar seco. Si no consigues piñones, las nueces tostadas funcionan excelente.",
+      currentStep: 0,
+      items: [
+        { id: "d1", name: "Pechuga de pollo", quantity: "500 g", category: "Carnes y Pescados", checked: false },
+        { id: "d2", name: "Pasta penne o fusilli", quantity: "400 g", category: "Abarrotes y Granos", checked: false },
+        { id: "d3", name: "Albahaca fresca", quantity: "2 tazas", category: "Frutas y Verduras", checked: false },
+        { id: "d4", name: "Jitomate cherry", quantity: "250 g", category: "Frutas y Verduras", checked: false },
+        { id: "d5", name: "Ajo", quantity: "2 dientes", category: "Frutas y Verduras", checked: false },
+        { id: "d6", name: "Queso parmesano rallado", quantity: "100 g", category: "Lácteos y Huevos", checked: false },
+        { id: "d7", name: "Aceite de oliva extra virgen", quantity: "1/2 taza", category: "Abarrotes y Granos", checked: false },
+        { id: "d8", name: "Piñones o nuez", quantity: "50 g", category: "Abarrotes y Granos", checked: false },
+        { id: "d9", name: "Sal y pimienta negra", quantity: "Al gusto", category: "Especias y Condimentos", checked: false }
+      ],
+      steps: [
+        {
+          instruction: "Pon a hervir una olla grande con abundante agua y una cucharada de sal. Cuando suelte el hervor, agrega la pasta y cocina durante 9 minutos hasta que quede al dente.",
+          tip: "No agregues aceite al agua de la pasta para que después absorba bien la salsa.",
+          timerMinutes: 9
+        },
+        {
+          instruction: "Mientras se cuece la pasta, corta la pechuga de pollo en cubos medianos, sazona con sal y pimienta, y dóralos en un sartén con un chorrito de aceite de oliva durante 6 minutos.",
+          tip: "Evita mover el pollo durante los primeros 2 minutos para lograr un dorado parejo.",
+          timerMinutes: 6
+        },
+        {
+          instruction: "Licúa o procesa la albahaca, el ajo, los piñones o nueces, el queso parmesano y el aceite de oliva hasta obtener una salsa pesto verde y cremosa.",
+          tip: "Si notas la mezcla muy espesa, añade dos cucharadas de agua de la pasta.",
+          timerMinutes: 0
+        },
+        {
+          instruction: "Escurre la pasta reservando media taza de su agua. Mezcla la pasta caliente con el pollo, los jitomates cherry partidos a la mitad y el pesto, integrando fuera del fuego.",
+          tip: "Mezclar fuera del fuego evita que la albahaca se oscurezca y pierda frescura.",
+          timerMinutes: 0
+        }
+      ]
+    };
+    state.recipes.unshift(demo);
+    state.activeId = demo.id;
+    state.mode = "shopping";
+    saveState();
+    setStatus("", "");
+    render();
+  });
+
+  // --- Navegación entre modos ---
+  function switchMode(newMode) {
+    stopSpeech();
+    clearTimer();
+    state.mode = newMode;
+    saveState();
+    render();
+    if (newMode === "cooking") setupTimerForCurrentStep();
+  }
+
+  tabShopping.addEventListener("click", () => switchMode("shopping"));
+  tabCooking.addEventListener("click", () => switchMode("cooking"));
+  goToCookingBtn.addEventListener("click", () => {
+    switchMode("cooking");
+    speakCurrentStep();
+  });
+
+  // --- Controles de compras ---
+  groupToggleBtn.addEventListener("click", () => { state.groupByCategory = !state.groupByCategory; saveState(); render(); });
+  hideCheckedBtn.addEventListener("click", () => { state.hideChecked = !state.hideChecked; saveState(); render(); });
+  resetChecksBtn.addEventListener("click", () => {
+    const r = getActiveRecipe();
+    if (!r) return;
+    r.items.forEach(i => i.checked = false);
+    saveState();
+    render();
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    const r = getActiveRecipe();
+    if (!r) return;
+    const pending = r.items.filter(i => !i.checked);
+    const listText = pending.length
+      ? `*${r.title}*\n` + pending.map(i => `☐ ${i.name}${i.quantity ? ` (${i.quantity})` : ""}`).join("\n")
+      : `¡Ya compraste todos los ingredientes de ${r.title}!`;
+    await navigator.clipboard.writeText(listText);
+    copyBtn.textContent = "✅ Copiado";
+    setTimeout(() => copyBtn.textContent = "📋 Copiar", 1500);
+  });
+
+  addItemForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const val = newItemInput.value.trim();
+    const r = getActiveRecipe();
+    if (!val || !r) return;
+    r.items.push({ id: Date.now().toString(), name: val, quantity: "", category: "Otros", checked: false });
+    newItemInput.value = "";
+    saveState();
+    render();
+  });
+
+  // --- Controles de procedimiento y voz ---
+  speakStepBtn.addEventListener("click", speakCurrentStep);
+  stopSpeakBtn.addEventListener("click", stopSpeech);
+  speakNoteBtn.addEventListener("click", () => {
+    const r = getActiveRecipe();
+    if (r?.aiNote) speakText("Nota y recomendación de inteligencia artificial. " + r.aiNote);
+  });
+
+  function changeStep(newIndex) {
+    const r = getActiveRecipe();
+    if (!r || !r.steps || r.steps.length === 0) return;
+    r.currentStep = Math.max(0, Math.min(newIndex, r.steps.length - 1));
+    saveState();
+    render();
+    setupTimerForCurrentStep();
+    if (autoSpeakNext.checked) speakCurrentStep();
+  }
+
+  prevStepBtn.addEventListener("click", () => {
+    const r = getActiveRecipe();
+    if (r) changeStep((r.currentStep || 0) - 1);
+  });
+
+  nextStepBtn.addEventListener("click", () => {
+    const r = getActiveRecipe();
+    if (r) changeStep((r.currentStep || 0) + 1);
+  });
+
+  speedBtn.addEventListener("click", () => {
+    state.speechRate = state.speechRate === 1.0 ? 0.8 : 1.0;
+    saveState();
+    render();
+  });
+
+  // --- Render ---
+  function render() {
+    // Historial
+    if (state.recipes.length > 0) {
+      historyCard.classList.remove("hidden");
+      historyList.innerHTML = "";
+      state.recipes.forEach(rec => {
+        const pill = document.createElement("button");
+        pill.className = "history-pill" + (rec.id === state.activeId ? " active" : "");
+        pill.textContent = rec.title;
+        pill.onclick = () => {
+          stopSpeech();
+          clearTimer();
+          state.activeId = rec.id;
+          saveState();
+          render();
+          if (state.mode === "cooking") setupTimerForCurrentStep();
+        };
+        historyList.appendChild(pill);
+      });
+    } else {
+      historyCard.classList.add("hidden");
+    }
+
+    const recipe = getActiveRecipe();
+    if (!recipe) {
+      recipeCard.classList.add("hidden");
+      return;
+    }
+
+    recipeCard.classList.remove("hidden");
+    recipeTitle.textContent = recipe.title;
+    recipeMeta.textContent = recipe.servings ? `Rendimiento: ${recipe.servings}` : `${recipe.items.length} ingredientes`;
+
+    // Pestañas
+    const isShopping = state.mode === "shopping";
+    tabShopping.classList.toggle("active", isShopping);
+    tabCooking.classList.toggle("active", !isShopping);
+    shoppingView.classList.toggle("hidden", !isShopping);
+    cookingView.classList.toggle("hidden", isShopping);
+
+    // Progreso compras
+    const total = recipe.items.length;
+    const done = recipe.items.filter(i => i.checked).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    progressLabel.textContent = `${done} de ${total} comprados`;
+    progressPct.textContent = `${pct}%`;
+    progressFill.style.width = `${pct}%`;
+
+    // Mostrar botón destacado cuando todo está tachado
+    readyBanner.classList.toggle("hidden", !(total > 0 && done === total));
+
+    groupToggleBtn.classList.toggle("active", state.groupByCategory);
+    hideCheckedBtn.classList.toggle("active", state.hideChecked);
+
+    // Render checklist
+    const visibleItems = state.hideChecked ? recipe.items.filter(i => !i.checked) : recipe.items;
+    checklistContainer.innerHTML = "";
+    if (visibleItems.length === 0) {
+      checklistContainer.innerHTML = `<p style="text-align:center;color:var(--muted);padding:16px 0;">¡Todo listo en el carrito!</p>`;
+    } else if (state.groupByCategory) {
+      const groups = {};
+      visibleItems.forEach(item => {
+        const cat = item.category || "Otros";
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(item);
+      });
+      Object.entries(groups).forEach(([cat, items]) => {
+        const h = document.createElement("div");
+        h.className = "category-title";
+        h.textContent = cat;
+        checklistContainer.appendChild(h);
+        checklistContainer.appendChild(buildList(recipe, items));
+      });
+    } else {
+      checklistContainer.appendChild(buildList(recipe, visibleItems));
+    }
+
+    // Render Modo Cocina
+    speedBtn.textContent = state.speechRate === 1.0 ? "Velocidad: Normal" : "Velocidad: Lenta";
+
+    if (recipe.aiNote) {
+      aiNoteBox.classList.remove("hidden");
+      aiNoteText.textContent = recipe.aiNote;
+    } else {
+      aiNoteBox.classList.add("hidden");
+    }
+
+    const steps = recipe.steps || [];
+    const cur = recipe.currentStep || 0;
+
+    if (steps.length === 0) {
+      stepBadge.textContent = "Sin pasos";
+      stepMainText.textContent = "Esta receta no contiene instrucciones.";
+      stepTipBox.classList.add("hidden");
+      stepsOverview.innerHTML = "";
+    } else {
+      const activeStep = steps[cur] || steps[0];
+      stepBadge.textContent = `Paso ${cur + 1} de ${steps.length}`;
+      stepMainText.textContent = activeStep.instruction;
+
+      if (activeStep.tip) {
+        stepTipBox.classList.remove("hidden");
+        stepTipBox.textContent = "💡 Consejo IA: " + activeStep.tip;
+      } else {
+        stepTipBox.classList.add("hidden");
+      }
+
+      prevStepBtn.disabled = cur === 0;
+      nextStepBtn.disabled = cur >= steps.length - 1;
+
+      stepsOverview.innerHTML = "";
+      steps.forEach((st, idx) => {
+        const li = document.createElement("li");
+        li.className = "step-mini" + (idx === cur ? " current" : idx < cur ? " done" : "");
+        li.innerHTML = `<span class="step-num">${idx + 1}.</span><span></span>`;
+        li.querySelectorAll("span")[1].textContent = st.instruction;
+        li.onclick = () => changeStep(idx);
+        stepsOverview.appendChild(li);
+      });
+    }
+  }
+
+  function buildList(recipe, items) {
+    const ul = document.createElement("ul");
+    ul.className = "item-list";
+    items.forEach(item => {
+      const li = document.createElement("li");
+      li.className = "item" + (item.checked ? " checked" : "");
+      li.onclick = () => {
+        item.checked = !item.checked;
+        saveState();
+        render();
+      };
+
+      const cb = document.createElement("div");
+      cb.className = "checkbox";
+      cb.textContent = item.checked ? "✓" : "";
+
+      const info = document.createElement("div");
+      info.className = "item-info";
+      info.innerHTML = `<span class="item-name"></span>${item.quantity ? `<span class="item-qty"></span>` : ""}`;
+      info.querySelector(".item-name").textContent = item.name;
+      if (item.quantity) info.querySelector(".item-qty").textContent = item.quantity;
+
+      const del = document.createElement("button");
+      del.className = "delete-btn";
+      del.textContent = "×";
+      del.onclick = e => {
+        e.stopPropagation();
+        recipe.items = recipe.items.filter(i => i.id !== item.id);
+        saveState();
+        render();
+      };
+
+      li.append(cb, info, del);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  // Cargar voces en segundo plano para móviles
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+
+  loadState();
+</script>
+</body>
+</html>
